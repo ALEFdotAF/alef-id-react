@@ -5,7 +5,7 @@ import type {
   LogoutOptions,
   RequestOptions,
   TokenSet,
-} from '@alef/id-js'
+} from '@alefdotaf/id-js'
 import { vi, type Mock } from 'vitest'
 import type { AlefClient } from '../src/types.js'
 

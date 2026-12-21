@@ -1,4 +1,4 @@
-import type { AlefProfile, LoginOptions } from '@alef/id-js'
+import type { AlefProfile, LoginOptions } from '@alefdotaf/id-js'
 import { useEffect, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, CSSProperties, MouseEvent, ReactNode } from 'react'
 import { useALEF } from './useALEF.js'

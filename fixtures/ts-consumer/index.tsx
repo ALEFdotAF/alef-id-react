@@ -4,7 +4,7 @@ import {
   LoginButton,
   type ALEFContextValue,
   type PublicAlefIdConfig,
-} from '@alef/react-id'
+} from '@alefdotaf/react-id'
 
 const config = {
   issuer: 'https://id.api.alef.af',

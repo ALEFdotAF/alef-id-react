@@ -1,11 +1,11 @@
-import { AlefIdClient } from '@alef/id-js'
+import { AlefIdClient } from '@alefdotaf/id-js'
 import type {
   AlefProfile,
   CallbackResult,
   LoginOptions,
   LogoutOptions,
   RequestOptions,
-} from '@alef/id-js'
+} from '@alefdotaf/id-js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ALEFContext } from './context.js'
 import type { ALEFContextValue, ALEFProviderProps, AlefClient } from './types.js'

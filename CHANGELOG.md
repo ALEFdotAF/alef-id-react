@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `@alef/react-id` are documented here. This project follows Semantic Versioning.
+All notable changes to `@alefdotaf/react-id` are documented here. This project follows Semantic Versioning.
 
 ## Unreleased
 

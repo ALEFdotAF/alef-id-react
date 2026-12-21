@@ -12,4 +12,4 @@ export type {
   LogoutOptions,
   PublicAlefIdConfig,
   RequestOptions,
-} from '@alef/id-js'
+} from '@alefdotaf/id-js'

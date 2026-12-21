@@ -1,6 +1,6 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { ALEFProvider, LoginButton, ProtectedRoute, useALEF } from '@alef/react-id'
+import { ALEFProvider, LoginButton, ProtectedRoute, useALEF } from '@alefdotaf/react-id'
 
 if ([ALEFProvider, LoginButton, ProtectedRoute, useALEF].some((value) => typeof value !== 'function')) {
   throw new Error('The packed SDK did not expose its complete public API.')

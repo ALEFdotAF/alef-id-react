@@ -1,6 +1,6 @@
-# ALEF ID React SDK — `@alef/react-id` (0.1.0)
+# ALEF ID React SDK — `@alefdotaf/react-id` (0.1.0)
 
-**Package:** `@alef/react-id` · **Version:** `0.1.0` · **Runtime:** React 18 / 19; Node.js 20.19+ for tooling · **License:** MIT
+**Package:** `@alefdotaf/react-id` · **Version:** `0.1.0` · **Runtime:** React 18 / 19; Node.js 20.19+ for tooling · **License:** MIT
 
 > **Status:** Local source and unit-test deliverable. Live ALEF ID interoperability, OIDC certification, and public package-registry publication are not claimed; see the verification and live-integration sections below.
 
@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Package | `@alef/react-id` |
+| Package | `@alefdotaf/react-id` |
 | Version | `0.1.0` |
 | Runtime | React 18 / 19; Node.js 20.19+ for tooling |
 | Product | ALEF ID OAuth 2.0 / OpenID Connect |
@@ -48,7 +48,7 @@ Client secrets are forbidden in this browser SDK. Do not use a confidential clie
 ## Install
 
 ```sh
-npm install @alef/react-id @alef/id-js react
+npm install @alefdotaf/react-id @alefdotaf/id-js react
 ```
 
 `react` is a peer dependency. Install `react-dom` as well if the application does not already include it. CommonJS is not supported in this release.
@@ -58,7 +58,7 @@ npm install @alef/react-id @alef/id-js react
 Define the configuration outside the component, or memoize it. The provider captures its client on mount; to replace configuration intentionally, remount it with a different React `key`.
 
 ```tsx
-import { ALEFProvider, LoginButton, type PublicAlefIdConfig } from '@alef/react-id'
+import { ALEFProvider, LoginButton, type PublicAlefIdConfig } from '@alefdotaf/react-id'
 
 const alefConfig = {
   issuer: 'https://id.api.alef.af',
@@ -81,7 +81,7 @@ export function App() {
 ### Authentication and profile state
 
 ```tsx
-import { useALEF } from '@alef/react-id'
+import { useALEF } from '@alefdotaf/react-id'
 
 export function Account() {
   const {
@@ -114,7 +114,7 @@ export function Account() {
 }
 ```
 
-`useALEF()` throws if called outside `ALEFProvider`. `error` preserves the original `Error`, including `AlefIdError` from `@alef/id-js`; expected core failures have stable error codes. Do not display untrusted provider response text or log callback results, tokens, or authorization codes.
+`useALEF()` throws if called outside `ALEFProvider`. `error` preserves the original `Error`, including `AlefIdError` from `@alefdotaf/id-js`; expected core failures have stable error codes. Do not display untrusted provider response text or log callback results, tokens, or authorization codes.
 
 ### Login button
 
@@ -167,7 +167,7 @@ Register the exact callback with ALEF ID and render the provider above the route
 
 ```tsx
 import { useEffect, useRef } from 'react'
-import { useALEF, type CallbackResult } from '@alef/react-id'
+import { useALEF, type CallbackResult } from '@alefdotaf/react-id'
 
 const allowedDestinations = new Set(['/dashboard', '/settings'])
 
@@ -204,7 +204,7 @@ The core client validates the exact redirect, single-use state, PKCE verifier, a
 `ProtectedRoute` has no router dependency. With no redirect it hides private children and renders `fallback` (default `null`). While session state is unresolved it renders `loadingFallback` (default `null`).
 
 ```tsx
-import { ProtectedRoute } from '@alef/react-id'
+import { ProtectedRoute } from '@alefdotaf/react-id'
 import { useNavigate } from 'react-router'
 
 export function PrivateArea() {
@@ -231,7 +231,7 @@ await logout()                    // Revoke a token when possible and clear loca
 await logout({ revoke: false })   // Local-only logout.
 ```
 
-Even when remote revocation fails, the core client clears its local token store and the provider clears authentication/profile state while exposing the error. Logout does not redirect to an interactive central end-session endpoint and does **not** clear the central ALEF SSO cookie. See the `@alef/id-js` documentation for that security boundary.
+Even when remote revocation fails, the core client clears its local token store and the provider clears authentication/profile state while exposing the error. Logout does not redirect to an interactive central end-session endpoint and does **not** clear the central ALEF SSO cookie. See the `@alefdotaf/id-js` documentation for that security boundary.
 
 ## API
 
@@ -269,7 +269,7 @@ All methods reject on failure except `clearError`. `LoginButton` catches its own
 
 ## Security and storage
 
-- Tokens use `@alef/id-js`'s `MemoryTokenStore` by default. This SDK does not write tokens or profile data to `localStorage`, `sessionStorage`, IndexedDB, cookies, or its React context.
+- Tokens use `@alefdotaf/id-js`'s `MemoryTokenStore` by default. This SDK does not write tokens or profile data to `localStorage`, `sessionStorage`, IndexedDB, cookies, or its React context.
 - OAuth authorization transactions use the core SDK's single-use `sessionStorage` adapter during full-page redirects. These records do not contain tokens, but do contain the PKCE verifier, state, nonce, redirect, and optional return path.
 - No refresh timer or silent background refresh is introduced. Token refresh remains an explicit core-client operation with its own reviewed lifecycle.
 - Do not pass a persistent token store without a separate threat model. Prefer a reviewed backend session architecture when login must survive reloads.
@@ -280,7 +280,7 @@ All methods reject on failure except `clearError`. `LoginButton` catches its own
 `0.1.0` is the initial release; there is no earlier React SDK migration. Install or upgrade both packages together within the compatible `0.1.x` line:
 
 ```sh
-npm install @alef/react-id@^0.1.0 @alef/id-js@^0.1.0
+npm install @alefdotaf/react-id@^0.1.0 @alefdotaf/id-js@^0.1.0
 ```
 
 Before 1.0, a minor release may contain breaking changes. Review `CHANGELOG.md` before upgrading, run strict TypeScript checks, and exercise login, callback replay handling, logout, and protected-route behavior. Pin exact versions in applications that require reproducible deployments. If changing issuer, client ID, callback, storage, or client instance semantics, remount `ALEFProvider` and retest the full flow.
@@ -298,9 +298,9 @@ npm run build --workspaces=false
 npm pack --workspaces=false
 ```
 
-`--legacy-peer-deps` avoids an npm 10.9.2 Arborist peer-resolution crash in this isolated setup; `@testing-library/dom` is explicitly installed for the test renderer. The published runtime dependency remains `@alef/id-js: ^0.1.0`.
+`--legacy-peer-deps` avoids an npm 10.9.2 Arborist peer-resolution crash in this isolated setup; `@testing-library/dom` is explicitly installed for the test renderer. The published runtime dependency remains `@alefdotaf/id-js: ^0.1.0`.
 
-For a clean consumer check, pack `@alef/id-js` and this package, copy `fixtures/js-consumer` or `fixtures/ts-consumer` outside the repository, then install both tarballs in the copied fixture:
+For a clean consumer check, pack `@alefdotaf/id-js` and this package, copy `fixtures/js-consumer` or `fixtures/ts-consumer` outside the repository, then install both tarballs in the copied fixture:
 
 ```sh
 npm install /absolute/path/alef-id-js-0.1.0.tgz /absolute/path/alef-react-id-0.1.0.tgz

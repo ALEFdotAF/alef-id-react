@@ -1,4 +1,4 @@
-import type { PublicAlefIdConfig } from '@alef/id-js'
+import type { PublicAlefIdConfig } from '@alefdotaf/id-js'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import * as sdk from '../src/index.js'
 import type { ALEFContextValue, ALEFProviderProps, LoginButtonProps } from '../src/index.js'
@@ -12,7 +12,7 @@ describe('public API', () => {
   })
 
   it('exposes typed auth/profile operations but no token collection', () => {
-    expectTypeOf<ALEFContextValue['profile']>().toEqualTypeOf<import('@alef/id-js').AlefProfile | null>()
+    expectTypeOf<ALEFContextValue['profile']>().toEqualTypeOf<import('@alefdotaf/id-js').AlefProfile | null>()
     expectTypeOf<ALEFContextValue>().not.toHaveProperty('tokens')
     expectTypeOf<ALEFProviderProps>().toMatchTypeOf<{ children: import('react').ReactNode }>()
     expectTypeOf<LoginButtonProps['theme']>().toEqualTypeOf<'light' | 'dark' | undefined>()

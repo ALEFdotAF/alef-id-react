@@ -6,7 +6,7 @@ import type {
   LogoutOptions,
   PublicAlefIdConfig,
   RequestOptions,
-} from '@alef/id-js'
+} from '@alefdotaf/id-js'
 import type { ReactNode } from 'react'
 
 export type AlefClient = Pick<

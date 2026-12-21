@@ -1,5 +1,5 @@
 {
-  "name": "@alef/react-id",
+  "name": "@alefdotaf/react-id",
   "version": "0.1.0",
   "description": "React components and hooks for ALEF ID OAuth 2.0 and OpenID Connect",
   "keywords": [
@@ -40,7 +40,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@alef/id-js": "^0.1.0"
+    "@alefdotaf/id-js": "^0.1.0"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0"
