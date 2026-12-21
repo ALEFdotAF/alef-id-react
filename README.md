@@ -13,7 +13,7 @@
 | Runtime | React 18 / 19; Node.js 20.19+ for tooling |
 | Product | ALEF ID OAuth 2.0 / OpenID Connect |
 | Repository | `https://github.com/ALEFdotAF/alef-id-react` |
-| Brand and login elements | [`BRAND.md`](BRAND.md) |
+| Brand and login elements | [`BRAND.md`](https://github.com/ALEFdotAF/alef-id-react/blob/main/BRAND.md) |
 | License | MIT |
 
 ## Contents
