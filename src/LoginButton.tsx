@@ -7,6 +7,8 @@ export type ALEFButtonTheme = 'light' | 'dark'
 export type ALEFButtonSize = 'sm' | 'md' | 'lg'
 
 export interface LoginButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onError'> {
+  /** Visible button label. Defaults to "Continue with ALEF". */
+  label?: string
   theme?: ALEFButtonTheme
   size?: ALEFButtonSize
   loading?: boolean
@@ -238,6 +240,7 @@ function SignedInCard({
 }
 
 export function LoginButton({
+  label = 'Continue with ALEF',
   theme = 'light',
   size = 'md',
   loading = false,
@@ -303,7 +306,7 @@ export function LoginButton({
   const content: ReactNode = (
     <>
       <AlefMark />
-      <span>Continue with ALEF</span>
+      <span>{label}</span>
       {pending ? <span aria-hidden="true">…</span> : null}
     </>
   )

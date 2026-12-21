@@ -141,4 +141,20 @@ describe('LoginButton', () => {
     expect(card).toHaveTextContent('sara')
     expect(card).toHaveTextContent('SA')
   })
+
+  it('supports a localized label while keeping the ALEF mark', async () => {
+    const { container } = renderButton(createFakeClient(), <LoginButton label="ادامه با ALEF" />)
+    const button = screen.getByRole('button', { name: 'ادامه با ALEF' })
+    await waitFor(() => expect(button).toBeEnabled())
+    expect(button).toHaveTextContent('ادامه با ALEF')
+    expect(button.querySelector('svg')).not.toBeNull()
+    expect(await axe.run(container)).toHaveProperty('violations', [])
+  })
+
+  it('keeps Continue with ALEF as the default label', async () => {
+    renderButton(createFakeClient())
+    const button = screen.getByRole('button', { name: 'Continue with ALEF' })
+    await waitFor(() => expect(button).toBeEnabled())
+    expect(button).toHaveTextContent('Continue with ALEF')
+  })
 })

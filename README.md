@@ -129,7 +129,7 @@ export function Account() {
 />
 ```
 
-The native `<button type="button">` has the accessible name **Continue with ALEF**, keyboard/focus behavior, light and dark themes, `sm`/`md`/`lg` sizes, and a disabled, `aria-busy` loading state with a screen-reader status. Other native button attributes, including `className`, `style`, `aria-describedby`, and `onClick`, are supported. Calling `event.preventDefault()` in `onClick` cancels login. `onError` receives asynchronous login failures; without it, failures remain available through `useALEF().error`.
+The native `<button type="button">` has the accessible name **Continue with ALEF** by default and supports an optional `label` prop for localized text, keyboard/focus behavior, light and dark themes, `sm`/`md`/`lg` sizes, and a disabled, `aria-busy` loading state with a screen-reader status. Other native button attributes, including `className`, `style`, `aria-describedby`, and `onClick`, are supported. Calling `event.preventDefault()` in `onClick` cancels login. `onError` receives asynchronous login failures; without it, failures remain available through `useALEF().error`.
 
 ### Signed-in profile state
 
@@ -152,6 +152,7 @@ The native `<button type="button">` has the accessible name **Continue with ALEF
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `label` | `string` | `'Continue with ALEF'` | Visible button label. Set localized text such as Dari or Pashto; the ALEF mark stays unchanged. |
 | `theme` | `'light' \| 'dark'` | `'light'` | Surface palette from the ALEF brand tokens. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Button sizing and minimum target. |
 | `loginOptions` | `LoginOptions` | none | Options forwarded to `login()`. |

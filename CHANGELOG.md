@@ -12,6 +12,7 @@ All notable changes to `@alefdotaf/react-id` are documented here. This project f
 ### Added
 
 - `onContinue` and `showLogout` props on `LoginButton`.
+- Optional `label` prop on `LoginButton` for localized text (default `Continue with ALEF`).
 - Exported `AlefMark` logo component.
 
 ## 0.1.0 - 2026-11-29
