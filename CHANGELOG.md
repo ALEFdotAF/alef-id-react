@@ -2,7 +2,7 @@
 
 All notable changes to `@alefdotaf/react-id` are documented here. This project follows Semantic Versioning.
 
-## Unreleased
+## 0.1.1 - 2026-12-22
 
 ### Changed
 

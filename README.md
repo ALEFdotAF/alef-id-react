@@ -1,6 +1,6 @@
-# ALEF ID React SDK — `@alefdotaf/react-id` (0.1.0)
+# ALEF ID React SDK — `@alefdotaf/react-id` (0.1.1)
 
-**Package:** `@alefdotaf/react-id` · **Version:** `0.1.0` · **Runtime:** React 18 / 19; Node.js 20.19+ for tooling · **License:** MIT
+**Package:** `@alefdotaf/react-id` · **Version:** `0.1.1` · **Runtime:** React 18 / 19; Node.js 20.19+ for tooling · **License:** MIT
 
 > **Status:** Local source and unit-test deliverable. Live ALEF ID interoperability, OIDC certification, and public package-registry publication are not claimed; see the verification and live-integration sections below.
 
@@ -9,7 +9,7 @@
 | Field | Value |
 | --- | --- |
 | Package | `@alefdotaf/react-id` |
-| Version | `0.1.0` |
+| Version | `0.1.1` |
 | Runtime | React 18 / 19; Node.js 20.19+ for tooling |
 | Product | ALEF ID OAuth 2.0 / OpenID Connect |
 | Repository | `https://github.com/ALEFdotAF/alef-id-react` |
@@ -304,7 +304,7 @@ All methods reject on failure except `clearError`. `LoginButton` catches its own
 `0.1.0` is the initial release; there is no earlier React SDK migration. Install or upgrade both packages together within the compatible `0.1.x` line:
 
 ```sh
-npm install @alefdotaf/react-id@^0.1.0 @alefdotaf/id-js@^0.1.0
+npm install @alefdotaf/react-id@^0.1.1 @alefdotaf/id-js@^0.1.1
 ```
 
 Before 1.0, a minor release may contain breaking changes. Review `CHANGELOG.md` before upgrading, run strict TypeScript checks, and exercise login, callback replay handling, logout, and protected-route behavior. Pin exact versions in applications that require reproducible deployments. If changing issuer, client ID, callback, storage, or client instance semantics, remount `ALEFProvider` and retest the full flow.
