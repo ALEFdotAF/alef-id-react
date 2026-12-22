@@ -9,6 +9,8 @@ describe('public API', () => {
     expect(sdk.useALEF).toBeTypeOf('function')
     expect(sdk.LoginButton).toBeTypeOf('function')
     expect(sdk.ProtectedRoute).toBeTypeOf('function')
+    expect(sdk.resolveAlefLocale).toBeTypeOf('function')
+    expect(sdk.ALEF_LOCALES).toEqual(['en', 'ps', 'da', 'ru', 'zh-CN'])
   })
 
   it('exposes typed auth/profile operations but no token collection', () => {

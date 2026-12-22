@@ -50,6 +50,21 @@ describe('ProtectedRoute', () => {
     expect(screen.queryByText('Private content')).not.toBeInTheDocument()
   })
 
+  it('does not follow an unsafe default redirect target', async () => {
+    const client = createFakeClient()
+    const startingHref = window.location.href
+    render(
+      <ALEFProvider client={client}>
+        <ProtectedRoute redirectTo="https://evil.example/phish" fallback={<p>Sign in required</p>}>
+          <p>Private content</p>
+        </ProtectedRoute>
+      </ALEFProvider>,
+    )
+    expect(await screen.findByText('Sign in required')).toBeInTheDocument()
+    await waitFor(() => expect(client.getTokens).toHaveBeenCalled())
+    expect(window.location.href).toBe(startingHref)
+  })
+
   it('renders null by default when signed out without navigating', async () => {
     const client = createFakeClient()
     const { container } = render(

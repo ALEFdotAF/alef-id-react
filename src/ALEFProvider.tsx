@@ -1,3 +1,5 @@
+'use client'
+
 import { AlefIdClient } from '@alefdotaf/id-js'
 import type {
   AlefProfile,
@@ -6,8 +8,16 @@ import type {
   LogoutOptions,
   RequestOptions,
 } from '@alefdotaf/id-js'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { ALEFContext } from './context.js'
+import {
+  directionForLocale,
+  getHostLocaleSnapshot,
+  getServerHostLocaleSnapshot,
+  resolveAlefLocale,
+  subscribeHostLocale,
+  type ALEFLocale,
+} from './locale.js'
 import type { ALEFContextValue, ALEFProviderProps, AlefClient } from './types.js'
 
 function asError(value: unknown): Error {
@@ -22,9 +32,19 @@ export function ALEFProvider(props: ALEFProviderProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [profile, setProfile] = useState<AlefProfile | null>(null)
   const [error, setError] = useState<Error | null>(null)
+  const [explicitLocale, setExplicitLocale] = useState<ALEFLocale | undefined>(() => (
+    props.locale === undefined ? undefined : resolveAlefLocale(props.locale)
+  ))
+  const hostLocale = useSyncExternalStore(
+    subscribeHostLocale,
+    getHostLocaleSnapshot,
+    getServerHostLocaleSnapshot,
+  )
   const mounted = useRef(true)
   const initialized = useRef(false)
   const operation = useRef(0)
+  const locale = explicitLocale ?? hostLocale
+  const dir = directionForLocale(locale)
 
   useEffect(() => {
     mounted.current = true
@@ -32,6 +52,11 @@ export function ALEFProvider(props: ALEFProviderProps) {
       mounted.current = false
     }
   }, [])
+
+  useEffect(() => {
+    if (props.locale === undefined) return
+    setExplicitLocale(resolveAlefLocale(props.locale))
+  }, [props.locale])
 
   const isCurrent = useCallback((id: number): boolean => (
     mounted.current && operation.current === id
@@ -146,26 +171,36 @@ export function ALEFProvider(props: ALEFProviderProps) {
     setError(null)
   }, [])
 
+  const setLocale = useCallback((nextLocale: ALEFLocale | string): void => {
+    setExplicitLocale(resolveAlefLocale(nextLocale))
+  }, [])
+
   const value = useMemo<ALEFContextValue>(() => ({
     isAuthenticated,
     isLoading,
     profile,
     error,
+    locale,
+    dir,
     login,
     handleCallback,
     logout,
     refreshProfile,
     clearError,
+    setLocale,
   }), [
     isAuthenticated,
     isLoading,
     profile,
     error,
+    locale,
+    dir,
     login,
     handleCallback,
     logout,
     refreshProfile,
     clearError,
+    setLocale,
   ])
 
   return <ALEFContext.Provider value={value}>{props.children}</ALEFContext.Provider>

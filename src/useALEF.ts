@@ -1,3 +1,5 @@
+'use client'
+
 import { useContext } from 'react'
 import { ALEFContext } from './context.js'
 import type { ALEFContextValue } from './types.js'

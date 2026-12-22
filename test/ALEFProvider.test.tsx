@@ -200,6 +200,27 @@ describe('ALEFProvider and useALEF', () => {
     expect(result.current.isLoading).toBe(false)
   })
 
+  it('finishes session restoration under React Strict Mode', async () => {
+    const client = createFakeClient()
+    const pending = deferred<typeof tokens | undefined>()
+    client.getTokens.mockReturnValue(pending.promise)
+
+    function State() {
+      const { isAuthenticated, isLoading } = useALEF()
+      return <p>{isLoading ? 'Loading' : isAuthenticated ? 'Signed in' : 'Signed out'}</p>
+    }
+
+    render(
+      <StrictMode>
+        <ALEFProvider client={client}>
+          <State />
+        </ALEFProvider>
+      </StrictMode>,
+    )
+    pending.resolve(tokens)
+    expect(await screen.findByText('Signed in')).toBeInTheDocument()
+  })
+
   it('completes a child-effect callback once under React Strict Mode', async () => {
     const client = createFakeClient()
 

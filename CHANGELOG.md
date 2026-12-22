@@ -8,10 +8,15 @@ All notable changes to `@alefdotaf/react-id` are documented here. This project f
 
 - Redesigned `LoginButton` with the new ALEF logo mark and brand palette.
 - `LoginButton` now checks the `ALEFProvider` session and shows the signed-in ALEF ID profile card (avatar/initials, display name, email, **Continue as {name}**, optional **Sign out**).
+- Default `ProtectedRoute` browser navigation now stays on the current origin and rejects `javascript:` or cross-origin targets.
+- Signed-in profile pictures are rendered only for `http(s)` or same-origin relative URLs.
 
 ### Added
 
 - `onContinue` and `showLogout` props on `LoginButton`.
+- Optional `label` prop on `LoginButton` that overrides the localized default while keeping the ALEF mark.
+- UI language support for English (`en`), Pashto (`ps`), Dari (`da`), Russian (`ru`), and Simplified Chinese (`zh-CN`), including host-language detection, explicit `locale` / `setLocale`, and RTL for Pashto and Dari.
+- `"use client"` directives so the provider, hooks, and components work in Next.js App Router client boundaries.
 - Exported `AlefMark` logo component.
 
 ## 0.1.0 - 2026-11-29

@@ -42,6 +42,7 @@
 - A modern browser and bundler with ESM support.
 - Node.js 20.19 or later for building this package or running its tests.
 - An ALEF ID **public** OAuth client with an exactly registered callback URL.
+- Next.js App Router: import the SDK from a Client Component. The published modules include `"use client"`. Pass `locale` during SSR so the first paint matches the host language.
 
 Client secrets are forbidden in this browser SDK. Do not use a confidential client or put `ALEF_CLIENT_SECRET` in React code, HTML, Vite `VITE_*` variables, or other browser-visible configuration.
 
@@ -69,7 +70,7 @@ const alefConfig = {
 
 export function App() {
   return (
-    <ALEFProvider config={alefConfig}>
+    <ALEFProvider config={alefConfig} locale="en">
       <LoginButton />
     </ALEFProvider>
   )
@@ -129,7 +130,21 @@ export function Account() {
 />
 ```
 
-The native `<button type="button">` has the accessible name **Continue with ALEF**, keyboard/focus behavior, light and dark themes, `sm`/`md`/`lg` sizes, and a disabled, `aria-busy` loading state with a screen-reader status. Other native button attributes, including `className`, `style`, `aria-describedby`, and `onClick`, are supported. Calling `event.preventDefault()` in `onClick` cancels login. `onError` receives asynchronous login failures; without it, failures remain available through `useALEF().error`.
+The native `<button type="button">` has the accessible name **Continue with ALEF** in English, keyboard/focus behavior, light and dark themes, `sm`/`md`/`lg` sizes, and a disabled, `aria-busy` loading state with a screen-reader status. Other native button attributes, including `className`, `style`, `aria-describedby`, and `onClick`, are supported. Calling `event.preventDefault()` in `onClick` cancels login. `onError` receives asynchronous login failures; without it, failures remain available through `useALEF().error`.
+
+### Language
+
+The login button and signed-in profile card support the same five languages as the ALEF frontend:
+
+| Code | Language | Direction |
+| --- | --- | --- |
+| `en` | English | LTR |
+| `ps` | Pashto | RTL |
+| `da` | Dari | RTL |
+| `ru` | Russian | LTR |
+| `zh-CN` | Simplified Chinese | LTR |
+
+If `ALEFProvider` has no `locale`, the SDK reads the host document language (`document.documentElement.lang`). Regional tags such as `ps-AF`, `ru-RU`, and `zh-Hans` map onto those five languages. Any other host language falls back to English. Pass `locale` on `ALEFProvider` or `LoginButton`, or call `useALEF().setLocale()`, when the application or the user chooses a language explicitly. An optional `label` still overrides the localized sign-in text. Pashto and Dari set `dir="rtl"` on the SDK UI only; the host page direction is left unchanged.
 
 ### Signed-in profile state
 
@@ -152,6 +167,8 @@ The native `<button type="button">` has the accessible name **Continue with ALEF
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `label` | `string` | localized default | Visible button label. Overrides the language catalog when set. |
+| `locale` | `en \| ps \| da \| ru \| zh-CN` | provider / host language | Explicit language for this button. |
 | `theme` | `'light' \| 'dark'` | `'light'` | Surface palette from the ALEF brand tokens. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Button sizing and minimum target. |
 | `loginOptions` | `LoginOptions` | none | Options forwarded to `login()`. |
@@ -222,7 +239,7 @@ export function PrivateArea() {
 }
 ```
 
-Omit `redirectTo` for conditional content without navigation. If `navigate` is omitted with `redirectTo`, the component uses `window.location.assign(redirectTo)`. Route protection is only a user-interface convenience, not server authorization; APIs must independently authorize every request.
+Omit `redirectTo` for conditional content without navigation. If `navigate` is omitted with `redirectTo`, the component uses `window.location.assign` only for same-origin `http(s)` destinations. Cross-origin URLs, protocol-relative URLs, and `javascript:` targets are ignored. Route protection is only a user-interface convenience, not server authorization; APIs must independently authorize every request.
 
 ### Explicit logout
 
@@ -242,7 +259,7 @@ Supply exactly one of:
 - `config: PublicAlefIdConfig` — constructs a real `AlefIdClient`; secrets and confidential-client configuration are rejected by TypeScript and the core constructor.
 - `client: AlefClient` — an existing compatible client, useful for custom application lifecycle or tests.
 
-`children: ReactNode` is required. Configuration/client changes are not implicitly applied; remount with a new `key` for a different identity client.
+`children: ReactNode` is required. Optional `locale` selects the UI language. Configuration/client changes are not implicitly applied; remount with a new `key` for a different identity client.
 
 ### `useALEF(): ALEFContextValue`
 
@@ -257,6 +274,9 @@ Supply exactly one of:
 | `refreshProfile(options?)` | `Promise<AlefProfile>` | Explicitly reloads UserInfo. |
 | `logout(options?)` | `Promise<void>` | Revokes by default and always clears local React/core session state. |
 | `clearError()` | `void` | Clears the exposed error without changing authentication. |
+| `locale` | `ALEFLocale` | Resolved UI language. |
+| `dir` | `'ltr' \| 'rtl'` | Text direction for the resolved language. |
+| `setLocale(locale)` | `void` | Explicitly selects a UI language. Unsupported values fall back to English. |
 
 All methods reject on failure except `clearError`. `LoginButton` catches its own login rejection to avoid an unhandled event promise. The context never exposes a token collection. `AbortSignal` options are forwarded to the core client.
 
@@ -265,6 +285,8 @@ All methods reject on failure except `clearError`. `LoginButton` catches its own
 - `LoginButton`, `LoginButtonProps`, `ALEFButtonTheme`, `ALEFButtonSize`.
 - `ProtectedRoute`, `ProtectedRouteProps`.
 - `ALEFProviderProps`, `ALEFContextValue`, `AlefClient`.
+- `ALEF_LOCALES`, `ALEFLocale`, `resolveAlefLocale`, `detectHostLocale`, `directionForLocale`.
+- `ALEF_MESSAGES`, `messagesForLocale`, `ALEFMessages`.
 - Re-exported core types: `AlefProfile`, `AlefIdTokenClaims`, `AlefScope`, `PublicAlefIdConfig`, `LoginOptions`, `RequestOptions`, `CallbackResult`, and `LogoutOptions`.
 
 ## Security and storage
@@ -274,6 +296,8 @@ All methods reject on failure except `clearError`. `LoginButton` catches its own
 - No refresh timer or silent background refresh is introduced. Token refresh remains an explicit core-client operation with its own reviewed lifecycle.
 - Do not pass a persistent token store without a separate threat model. Prefer a reviewed backend session architecture when login must survive reloads.
 - UI guards do not replace API authorization.
+- Profile pictures are rendered only when the UserInfo `picture` value is an `http(s)` URL or a same-origin relative path. Profile names and emails are rendered as text, not HTML.
+- Default protected-route redirects stay on the current origin.
 
 ## Upgrade
 

@@ -1,5 +1,8 @@
+'use client'
+
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
+import { safeSameOriginNavigationTarget } from './safe-url.js'
 import { useALEF } from './useALEF.js'
 
 export interface ProtectedRouteProps {
@@ -11,7 +14,9 @@ export interface ProtectedRouteProps {
 }
 
 function browserNavigate(destination: string): void {
-  window.location.assign(destination)
+  const safeDestination = safeSameOriginNavigationTarget(destination)
+  if (safeDestination === undefined) return
+  window.location.assign(safeDestination)
 }
 
 export function ProtectedRoute({
