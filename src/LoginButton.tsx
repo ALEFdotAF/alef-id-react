@@ -1,12 +1,21 @@
+'use client'
+
 import type { AlefProfile, LoginOptions } from '@alefdotaf/id-js'
 import { useEffect, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, CSSProperties, MouseEvent, ReactNode } from 'react'
+import { directionForLocale, resolveAlefLocale, type ALEFLocale } from './locale.js'
+import { messagesForLocale } from './messages.js'
+import { safePictureUrl } from './safe-url.js'
 import { useALEF } from './useALEF.js'
 
 export type ALEFButtonTheme = 'light' | 'dark'
 export type ALEFButtonSize = 'sm' | 'md' | 'lg'
 
 export interface LoginButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onError'> {
+  /** Visible button label. Overrides the localized default when supplied. */
+  label?: string
+  /** Explicit UI language. Overrides the provider locale when supplied. */
+  locale?: ALEFLocale | string
   theme?: ALEFButtonTheme
   size?: ALEFButtonSize
   loading?: boolean
@@ -91,12 +100,8 @@ const screenReaderStyle: CSSProperties = {
   width: '1px',
 }
 
-function asError(value: unknown): Error {
-  return value instanceof Error ? value : new Error('ALEF sign-in failed.')
-}
-
-function displayName(profile: AlefProfile | null): string {
-  if (profile === null) return 'ALEF ID user'
+function displayName(profile: AlefProfile | null, fallback: string): string {
+  if (profile === null) return fallback
   return profile.name?.trim() || profile.preferred_username?.trim() || profile.email?.trim() || profile.sub
 }
 
@@ -122,28 +127,35 @@ function SignedInCard({
   theme,
   profile,
   logoutPending,
+  locale,
   onContinue,
   onLogout,
 }: {
   theme: ALEFButtonTheme
   profile: AlefProfile | null
   logoutPending: boolean
+  locale: ALEFLocale
   onContinue?: (profile: AlefProfile | null) => void
   onLogout?: () => void
 }) {
-  const name = displayName(profile)
+  const messages = messagesForLocale(locale)
+  const dir = directionForLocale(locale)
+  const name = displayName(profile, messages.fallbackUser)
   const secondary = secondaryName(profile, name)
   const surface: CSSProperties = theme === 'light'
     ? { backgroundColor: '#ffffff', borderColor: BORDER, color: INK }
     : { backgroundColor: INK, borderColor: '#2a2547', color: '#ffffff' }
   const mutedColor = theme === 'light' ? '#5b5670' : '#c9c4dd'
-  const avatarSource = typeof profile?.picture === 'string' && profile.picture !== '' ? profile.picture : null
+  const avatarSource = safePictureUrl(profile?.picture)
 
   return (
     <div
       data-alef-signed-in="true"
       data-theme={theme}
-      aria-label="ALEF ID profile"
+      data-locale={locale}
+      dir={dir}
+      lang={locale}
+      aria-label={messages.profileLabel}
       role="group"
       style={{
         ...surface,
@@ -190,7 +202,7 @@ function SignedInCard({
             </span>
           </span>
           <span style={{ color: mutedColor, fontSize: '12px', lineHeight: 1.3 }}>
-            {secondary === null ? 'Signed in with ALEF ID' : `${secondary} · Signed in with ALEF ID`}
+            {secondary === null ? messages.signedInWithAlef : `${secondary} · ${messages.signedInWithAlef}`}
           </span>
         </span>
       </span>
@@ -210,7 +222,7 @@ function SignedInCard({
                 padding: '8px 14px',
               }}
             >
-              Continue as {name}
+              {messages.continueAs(name)}
             </button>
           )}
           {onLogout !== undefined && (
@@ -228,7 +240,7 @@ function SignedInCard({
                 opacity: logoutPending ? 0.6 : 1,
               }}
             >
-              Sign out
+              {messages.signOut}
             </button>
           )}
         </span>
@@ -238,6 +250,8 @@ function SignedInCard({
 }
 
 export function LoginButton({
+  label,
+  locale: localeProp,
   theme = 'light',
   size = 'md',
   loading = false,
@@ -250,10 +264,14 @@ export function LoginButton({
   style,
   ...buttonProps
 }: LoginButtonProps) {
-  const { isAuthenticated, isLoading, profile, login, logout } = useALEF()
+  const { isAuthenticated, isLoading, profile, login, logout, locale: providerLocale } = useALEF()
   const [submitting, setSubmitting] = useState(false)
   const [logoutPending, setLogoutPending] = useState(false)
   const mounted = useRef(true)
+  const locale = localeProp === undefined ? providerLocale : resolveAlefLocale(localeProp)
+  const messages = messagesForLocale(locale)
+  const dir = directionForLocale(locale)
+  const buttonLabel = label ?? messages.continueWithAlef
 
   useEffect(() => {
     mounted.current = true
@@ -271,7 +289,7 @@ export function LoginButton({
       try {
         await logout()
       } catch (reason: unknown) {
-        onError?.(asError(reason))
+        onError?.(reason instanceof Error ? reason : new Error(messages.signInFailed))
       } finally {
         if (mounted.current) setLogoutPending(false)
       }
@@ -281,6 +299,7 @@ export function LoginButton({
         theme={theme}
         profile={profile}
         logoutPending={logoutPending}
+        locale={locale}
         {...(onContinue === undefined ? {} : { onContinue })}
         {...(showLogout ? { onLogout: () => { void handleLogout() } } : {})}
       />
@@ -294,7 +313,7 @@ export function LoginButton({
     try {
       await login(loginOptions)
     } catch (reason: unknown) {
-      onError?.(asError(reason))
+      onError?.(reason instanceof Error ? reason : new Error(messages.signInFailed))
     } finally {
       if (mounted.current) setSubmitting(false)
     }
@@ -303,7 +322,7 @@ export function LoginButton({
   const content: ReactNode = (
     <>
       <AlefMark />
-      <span>Continue with ALEF</span>
+      <span>{buttonLabel}</span>
       {pending ? <span aria-hidden="true">…</span> : null}
     </>
   )
@@ -315,6 +334,9 @@ export function LoginButton({
         aria-busy={pending}
         data-size={size}
         data-theme={theme}
+        data-locale={locale}
+        dir={dir}
+        lang={locale}
         disabled={disabled || pending}
         onClick={(event) => {
           void handleClick(event)
@@ -331,7 +353,7 @@ export function LoginButton({
       >
         {content}
       </button>
-      {pending ? <span role="status" style={screenReaderStyle}>ALEF sign-in is in progress.</span> : null}
+      {pending ? <span role="status" style={screenReaderStyle}>{messages.signInProgress}</span> : null}
     </>
   )
 }
